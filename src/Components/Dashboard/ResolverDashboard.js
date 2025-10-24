@@ -12,6 +12,10 @@ function ResolverDashboard() {
 
   const [status, setStatus] = useState("");
   const [comments, setComments] = useState("");
+  const [imageModal, setImageModal] = useState(false);
+  const [selectedImage, setSelectedImage] = useState("");
+  const [detailsImageModal, setDetailsImageModal] = useState(false);
+  const [selectedDetailsImage, setSelectedDetailsImage] = useState("");
 
  const officerName = "officer";
 
@@ -20,7 +24,9 @@ function ResolverDashboard() {
     fetch(`http://localhost:8000/officer/${officerName}`)
       .then((res) => res.json())
       .then((data) => setComplaints(data.reverse()))
-      .catch((err) => console.error("Fetch error:", err));
+      .catch((err) => {
+        // Handle fetch error silently
+      });
   }, [updateModal]);
 
   // Update complaint status & comments
@@ -41,7 +47,7 @@ function ResolverDashboard() {
         alert("❌ Failed to update complaint.");
       }
     } catch (err) {
-      console.error("Update error:", err);
+      // Handle update error silently
     }
   }
 
@@ -154,6 +160,32 @@ function ResolverDashboard() {
               <p>
                 <strong>Description:</strong> {selectedComplaint.description}
               </p>
+              
+              {/* Display Images */}
+              {selectedComplaint.images && selectedComplaint.images.length > 0 && (
+                <div className="mt-4">
+                  <strong>Images:</strong>
+                  <div className="grid grid-cols-2 gap-2 mt-2">
+                    {selectedComplaint.images.map((image, index) => (
+                      <img
+                        key={index}
+                        src={`http://localhost:8000/uploads/${image}`}
+                        alt={`Complaint image ${index + 1}`}
+                        className="w-full h-24 object-cover rounded border cursor-pointer hover:opacity-80 transition-opacity"
+                        onClick={() => {
+                          setSelectedDetailsImage(`http://localhost:8000/uploads/${image}`);
+                          setDetailsImageModal(true);
+                        }}
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                        }}
+                        title="Click to view full size"
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+              
               <p>
                 <strong>Status:</strong> {getStatusBadge(selectedComplaint.status)}
               </p>
@@ -204,6 +236,56 @@ function ResolverDashboard() {
         </div>
       )}
 
+      {/* Image Modal */}
+      {imageModal && (
+        <div className="z-30 bg-black bg-opacity-75 flex justify-center items-center fixed inset-0">
+          <div className="bg-white p-4 rounded-lg shadow-lg max-w-4xl max-h-[90vh] overflow-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold text-gray-800">Image Preview</h3>
+              <button
+                onClick={() => setImageModal(false)}
+                className="text-gray-500 hover:text-gray-700 text-2xl font-bold"
+              >
+                ×
+              </button>
+            </div>
+            <img
+              src={selectedImage}
+              alt="Full size preview"
+              className="max-w-full max-h-[70vh] object-contain rounded border"
+              onError={(e) => {
+                e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzY2NjY2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIG5vdCBmb3VuZDwvdGV4dD48L3N2Zz4=';
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Details Image Modal */}
+      {detailsImageModal && (
+        <div className="z-30 bg-black bg-opacity-75 flex justify-center items-center fixed inset-0">
+          <div className="bg-white p-4 rounded-lg shadow-lg max-w-4xl max-h-[90vh] overflow-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold text-gray-800">Complaint Image</h3>
+              <button
+                onClick={() => setDetailsImageModal(false)}
+                className="text-gray-500 hover:text-gray-700 text-2xl font-bold"
+              >
+                ×
+              </button>
+            </div>
+            <img
+              src={selectedDetailsImage}
+              alt="Complaint image"
+              className="max-w-full max-h-[70vh] object-contain rounded border"
+              onError={(e) => {
+                e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzY2NjY2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIG5vdCBmb3VuZDwvdGV4dD48L3N2Zz4=';
+              }}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Dashboard Section */}
       <div className="flex flex-col md:flex-row min-h-screen bg-gray-50">
         {/* Sidebar Stats */}
@@ -240,6 +322,7 @@ function ResolverDashboard() {
                 <th className="px-6 py-3">Citizen</th>
                 <th className="px-6 py-3">Complaint ID</th>
                 <th className="px-6 py-3">Category</th>
+                <th className="px-6 py-3">Images</th>
                 <th className="px-6 py-3">Location</th>
                 <th className="px-6 py-3">Status</th>
                 <th className="px-6 py-3 text-right">Actions</th>
@@ -255,8 +338,51 @@ function ResolverDashboard() {
                       <div className="text-xs text-gray-400">UID: {c.uid}</div>
                     </div>
                   </td>
-                  <td className="px-6 py-3 text-green-600 font-mono">{c._id}</td>
-                  <td className="px-6 py-3">{c.category}</td>
+                  <td className="px-6 py-3 text-green-600 font-mono">
+                    <div className="flex items-center gap-2">
+                      <span>{c._id}</span>
+                      {c.images && c.images.length > 0 && (
+                        <span className="text-blue-500" title={`${c.images.length} image(s) attached`}>
+                          📷
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-6 py-3">
+                    <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full font-semibold">
+                      {c.category}
+                    </span>
+                  </td>
+                  <td className="px-6 py-3">
+                    {/* Image thumbnails */}
+                    {c.images && c.images.length > 0 ? (
+                      <div className="flex gap-1">
+                        {c.images.slice(0, 3).map((image, idx) => (
+                          <img
+                            key={idx}
+                            src={`http://localhost:8000/uploads/${image}`}
+                            alt={`Image ${idx + 1}`}
+                            className="w-8 h-8 object-cover rounded border hover:scale-110 transition-transform cursor-pointer"
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                            }}
+                            title={`Click to view image ${idx + 1}`}
+                            onClick={() => {
+                              setSelectedImage(`http://localhost:8000/uploads/${image}`);
+                              setImageModal(true);
+                            }}
+                          />
+                        ))}
+                        {c.images.length > 3 && (
+                          <span className="text-xs text-gray-500 bg-gray-100 px-1 rounded flex items-center">
+                            +{c.images.length - 3}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-gray-400 text-xs">No images</span>
+                    )}
+                  </td>
                   <td className="px-6 py-3">{c.location}</td>
                   <td className="px-6 py-3">{getStatusBadge(c.status)}</td>
                   <td className="px-6 py-3 text-right">

@@ -7,13 +7,13 @@ import ComplaintHistory from "./ComplaintHistory";
 function Dashboard() {
   const [citizen, setCitizen] = useState({
     username: localStorage.getItem("citizen_username") || "",
-    uid: localStorage.getItem("citizen_uid") || "",
+    uid: localStorage.getItem("uid") || "",
   });
 
-  // Optional: You can load from backend if you want live data
+  // Check if citizen data is loaded
   useEffect(() => {
     if (!citizen.username || !citizen.uid) {
-      console.log("Citizen details missing in local storage.");
+      // Citizen data not loaded - user may need to login again
     }
   }, [citizen]);
 

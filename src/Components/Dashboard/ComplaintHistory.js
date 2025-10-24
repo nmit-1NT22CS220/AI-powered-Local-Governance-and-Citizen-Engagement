@@ -11,20 +11,19 @@ function ComplaintHistory() {
   // ✅ Fetch complaint history for logged-in citizen
   const fetchComplaints = () => {
     const storedUid = localStorage.getItem("uid");
-    console.log("📍 Stored UID from localStorage:", storedUid);
 
     if (!storedUid) {
-      console.warn("⚠️ No UID found in localStorage");
       return;
     }
 
     fetch(`http://localhost:8000/history/${storedUid}`)
       .then((res) => res.json())
       .then((data) => {
-        console.log("✅ Complaints fetched:", data);
         setComplaints(data.reverse());
       })
-      .catch((err) => console.error("❌ Fetch error:", err));
+      .catch((err) => {
+        // Handle fetch error silently
+      });
   };
 
   useEffect(() => {
@@ -59,7 +58,6 @@ function ComplaintHistory() {
         alert("❌ Failed to submit feedback.");
       }
     } catch (err) {
-      console.error("Feedback error:", err);
       alert("Server error.");
     }
   };
@@ -197,17 +195,43 @@ function ComplaintHistory() {
                         {c.comments || "No comments"}
                       </td>
                       <td className="py-2 px-4 text-center">
-                        <button
-                          onClick={() => {
-                            setSelectedId(c._id);
-                            setFeedbackModal(true);
-                            setHistoryModal(false);
-                          }}
-                          className="text-blue-600 hover:text-blue-800 transition"
-                          title="Give Feedback"
-                        >
-                          🖊️
-                        </button>
+                        <div className="flex flex-col gap-2">
+                          {/* Images */}
+                          {c.images && c.images.length > 0 ? (
+                            <div className="flex gap-1 justify-center">
+                              {c.images.slice(0, 2).map((image, idx) => (
+                                <img
+                                  key={idx}
+                                  src={`http://localhost:8000/uploads/${image}`}
+                                  alt={`Complaint ${idx + 1}`}
+                                  className="w-8 h-8 object-cover rounded border hover:scale-110 transition-transform cursor-pointer"
+                                  onError={(e) => {
+                                    e.target.style.display = 'none';
+                                  }}
+                                  title={`Click to view image ${idx + 1}`}
+                                />
+                              ))}
+                              {c.images.length > 2 && (
+                                <span className="text-xs text-gray-500 bg-gray-100 px-1 rounded flex items-center">
+                                  +{c.images.length - 2}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-xs text-gray-400">No images</span>
+                          )}
+                          <button
+                            onClick={() => {
+                              setSelectedId(c._id);
+                              setFeedbackModal(true);
+                              setHistoryModal(false);
+                            }}
+                            className="text-blue-600 hover:text-blue-800 transition"
+                            title="Give Feedback"
+                          >
+                            🖊️
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))

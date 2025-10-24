@@ -10,6 +10,7 @@ import {
   MessageSquare,
   HelpCircle,
   Settings,
+  Home,
 } from "lucide-react";
 
 function SideNav() {
@@ -22,7 +23,18 @@ function SideNav() {
   const [newPass, setNewPass] = useState("");
 
   const username = localStorage.getItem("citizen_username") || "Citizen";
-  const uid = localStorage.getItem("citizen_uid") || "N/A";
+  const uid = localStorage.getItem("uid") || "N/A";
+
+  const handleLogout = () => {
+    // Clear all localStorage data
+    localStorage.removeItem("citizen_username");
+    localStorage.removeItem("uid");
+    localStorage.removeItem("admin_username");
+    localStorage.removeItem("officer_name");
+    
+    // Navigate to home page
+    navigate("/");
+  };
 
   const newUserData = {
     oldUsername,
@@ -47,11 +59,12 @@ function SideNav() {
         alert("❌ Failed to update profile.");
       }
     } catch (err) {
-      console.error("Profile update error:", err);
+      // Handle profile update error silently
     }
   };
 
   const navItems = [
+    { label: "Home", icon: Home, action: () => navigate("/dashboard") },
     { label: "File Complaint", icon: PlusCircle, action: () => navigate("/dashboard") },
     { label: "Track Status", icon: Clock, action: () => navigate("/dashboard#status") },
     { label: "History", icon: FileText, action: () => navigate("/dashboard#history") },
@@ -59,10 +72,7 @@ function SideNav() {
     { label: "Support", icon: HelpCircle, action: () => alert("Contact civic.helpdesk@gov.in") },
   ];
 
-  const logout = () => {
-    localStorage.clear();
-    navigate("/");
-  };
+  const logout = handleLogout;
 
   return (
     <div>

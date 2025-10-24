@@ -40,7 +40,6 @@ function Register() {
         alert("❌ Something went wrong. Please try again.");
       }
     } catch (err) {
-      console.error("Registration error:", err);
       alert("Server error. Please try again later.");
     } finally {
       setLoading(false);

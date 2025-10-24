@@ -3,13 +3,51 @@ const app = express();
 const port = 8000;
 const cors = require("cors");
 const mongoose = require("mongoose");
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(
   cors({
     origin: "*",
   })
 );
+
+// Serve static files from uploads directory
+app.use('/uploads', express.static('uploads'));
+
+// Create uploads directory if it doesn't exist
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+// Configure multer for file uploads
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, 'uploads/');
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({ 
+  storage: storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed!'), false);
+    }
+  }
+});
 
 // ***** MongoDB Connection *****
 const mongoURL =
@@ -40,6 +78,7 @@ const complaintSchema = new mongoose.Schema({
   category: String,
   location: String,
   description: String,
+  images: [String], // Array of image file paths
   date: { type: Date, default: Date.now },
   status: { type: String, default: "Submitted" },
   comments: String,
@@ -85,10 +124,35 @@ app.post("/login", async (req, res) => {
   }
 });
 
-// ***** File Complaint *****
-app.post("/complaints", async (req, res) => {
+// ***** File Complaint (with images) *****
+app.post("/complaints", upload.array('images', 3), async (req, res) => {
   try {
+    // Debug: Log everything received
+    console.log("📥 Full req.body:", req.body);
+    console.log("📥 req.files:", req.files);
+    console.log("📥 Content-Type:", req.get('Content-Type'));
+    
     const { username, uid, departmentOfficer, category, location, description } = req.body;
+    
+    // Debug: Log received data
+    console.log("📥 Parsed complaint data:", {
+      username,
+      uid,
+      departmentOfficer,
+      category,
+      location,
+      description
+    });
+    console.log("📥 Files received:", req.files ? req.files.length : 0);
+    
+    // Get uploaded file paths
+    const imagePaths = req.files ? req.files.map(file => file.filename) : [];
+
+    // Validate required fields
+    if (!username || !uid || !category || !location || !description) {
+      console.error("❌ Missing required fields:", { username, uid, category, location, description });
+      return res.status(400).json({ msg: "Missing required fields" });
+    }
 
     const complaint = await Complaint.create({
       username,
@@ -97,12 +161,18 @@ app.post("/complaints", async (req, res) => {
       category,
       location,
       description,
+      images: imagePaths,
     });
 
-    res.status(201).json({ msg: "Complaint submitted successfully", complaint });
+    console.log("✅ Complaint created with images:", complaint);
+    res.status(201).json({ 
+      msg: "Complaint submitted successfully", 
+      complaint,
+      images: imagePaths 
+    });
   } catch (err) {
     console.error("Complaint error:", err);
-    res.status(500).json({ msg: "Server error" });
+    res.status(500).json({ msg: "Server error", error: err.message });
   }
 });
 
@@ -203,6 +273,69 @@ app.delete("/removeUser/:username", async (req, res) => {
   } catch (err) {
     console.error("Remove user error:", err);
     res.status(500).json({ msg: "Server error" });
+  }
+});
+
+// Test route
+app.get("/test", (req, res) => {
+  res.json({ message: "Server is running!", timestamp: new Date() });
+});
+
+// Test uploads directory
+app.get("/test-uploads", (req, res) => {
+  const fs = require('fs');
+  const path = require('path');
+  const uploadsDir = path.join(__dirname, 'uploads');
+  
+  try {
+    if (fs.existsSync(uploadsDir)) {
+      const files = fs.readdirSync(uploadsDir);
+      res.json({ 
+        message: "Uploads directory exists", 
+        path: uploadsDir,
+        files: files 
+      });
+    } else {
+      res.json({ 
+        message: "Uploads directory does not exist", 
+        path: uploadsDir 
+      });
+    }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ***** Simple Complaint (fallback without images) *****
+app.post("/complaints-simple", async (req, res) => {
+  try {
+    console.log("📥 Simple complaint data:", req.body);
+    console.log("📥 Request headers:", req.headers);
+    
+    const { username, uid, departmentOfficer, category, location, description } = req.body;
+
+    console.log("📥 Parsed fields:", { username, uid, departmentOfficer, category, location, description });
+
+    if (!username || !uid || !category || !location || !description) {
+      console.error("❌ Missing fields:", { username, uid, category, location, description });
+      return res.status(400).json({ msg: "Missing required fields" });
+    }
+
+    const complaint = await Complaint.create({
+      username,
+      uid,
+      departmentOfficer: departmentOfficer || 'officer',
+      category,
+      location,
+      description,
+      images: [],
+    });
+
+    console.log("✅ Complaint created:", complaint);
+    res.status(201).json({ msg: "Complaint submitted successfully", complaint });
+  } catch (err) {
+    console.error("Simple complaint error:", err);
+    res.status(500).json({ msg: "Server error", error: err.message });
   }
 });
 

@@ -7,6 +7,8 @@ function Login() {
   const [username, setUsername] = useState("");
   const [pass, setPass] = useState("");
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState(""); // "success" or "error"
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -21,17 +23,19 @@ function Login() {
 
       // ✅ Handle admin login (no JSON response)
       if (res.status === 201) {
-        alert("👑 Welcome Admin!");
+        setMessage("👑 Welcome Admin!");
+        setMessageType("success");
         localStorage.setItem("admin_username", username);
-        navigate("/admin/dashboard");
+        setTimeout(() => navigate("/admin/dashboard"), 1500);
         return;
       }
 
       // ✅ Handle officer login (no JSON response)
       if (res.status === 202) {
-        alert("⚙️ Welcome Department Officer!");
+        setMessage("⚙️ Welcome Department Officer!");
+        setMessageType("success");
         localStorage.setItem("officer_name", username);
-        navigate("/officer/dashboard");
+        setTimeout(() => navigate("/officer/dashboard"), 1500);
         return;
       }
 
@@ -39,24 +43,23 @@ function Login() {
       const data = await res.json();
 
       if (res.status === 200) {
-        alert("✅ Welcome Citizen!");
+        setMessage("✅ Welcome Citizen!");
 
         // 🔥 Store citizen details for later use
         if (data.uid) {
           localStorage.setItem("uid", data.uid);
-          console.log("✅ UID stored in localStorage:", data.uid);
-        } else {
-          console.error("⚠️ No UID received from backend");
         }
         localStorage.setItem("citizen_username", username);
 
-        navigate("/citizen/dashboard");
+        setMessageType("success");
+        setTimeout(() => navigate("/citizen/dashboard"), 1500);
       } else {
-        alert("❌ Invalid username or password");
+        setMessage("❌ Invalid username or password");
+        setMessageType("error");
       }
     } catch (err) {
-      console.error("Login error:", err);
-      alert("Something went wrong. Please try again later.");
+      setMessage("❌ Something went wrong. Please try again later.");
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -90,6 +93,17 @@ function Login() {
           <p className="text-gray-500 text-sm mb-6 text-center">
             Sign in to continue to your dashboard
           </p>
+
+          {/* Message Display */}
+          {message && (
+            <div className={`mb-4 p-3 rounded-md text-center text-sm font-medium ${
+              messageType === "success" 
+                ? "bg-green-100 text-green-700 border border-green-200" 
+                : "bg-red-100 text-red-700 border border-red-200"
+            }`}>
+              {message}
+            </div>
+          )}
 
           {/* Username */}
           <div className="flex items-center border border-gray-300 py-2 px-3 rounded-md mb-4">

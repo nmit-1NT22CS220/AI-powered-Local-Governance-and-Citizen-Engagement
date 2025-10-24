@@ -36,7 +36,6 @@ function AdminDashboard() {
         alert("❌ Failed to remove user. Try again.");
       }
     } catch (err) {
-      console.error("Error removing user:", err);
       alert("❌ Server error. Please try again later.");
     }
   };
