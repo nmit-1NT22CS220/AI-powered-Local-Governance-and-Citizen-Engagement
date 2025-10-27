@@ -12,6 +12,7 @@ import {
   Settings,
   Home,
 } from "lucide-react";
+import { handleLogout } from "../../utils/logout";
 
 function SideNav() {
   const navigate = useNavigate();
@@ -25,16 +26,7 @@ function SideNav() {
   const username = localStorage.getItem("citizen_username") || "Citizen";
   const uid = localStorage.getItem("uid") || "N/A";
 
-  const handleLogout = () => {
-    // Clear all localStorage data
-    localStorage.removeItem("citizen_username");
-    localStorage.removeItem("uid");
-    localStorage.removeItem("admin_username");
-    localStorage.removeItem("officer_name");
-    
-    // Navigate to home page
-    navigate("/");
-  };
+  const logout = () => handleLogout(navigate);
 
   const newUserData = {
     oldUsername,
@@ -72,7 +64,6 @@ function SideNav() {
     { label: "Support", icon: HelpCircle, action: () => alert("Contact civic.helpdesk@gov.in") },
   ];
 
-  const logout = handleLogout;
 
   return (
     <div>

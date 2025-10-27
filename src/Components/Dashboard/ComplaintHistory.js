@@ -197,29 +197,47 @@ function ComplaintHistory() {
                       <td className="py-2 px-4 text-center">
                         <div className="flex flex-col gap-2">
                           {/* Images */}
-                          {c.images && c.images.length > 0 ? (
-                            <div className="flex gap-1 justify-center">
-                              {c.images.slice(0, 2).map((image, idx) => (
-                                <img
-                                  key={idx}
-                                  src={`http://localhost:8000/uploads/${image}`}
-                                  alt={`Complaint ${idx + 1}`}
-                                  className="w-8 h-8 object-cover rounded border hover:scale-110 transition-transform cursor-pointer"
-                                  onError={(e) => {
-                                    e.target.style.display = 'none';
-                                  }}
-                                  title={`Click to view image ${idx + 1}`}
-                                />
-                              ))}
-                              {c.images.length > 2 && (
-                                <span className="text-xs text-gray-500 bg-gray-100 px-1 rounded flex items-center">
-                                  +{c.images.length - 2}
-                                </span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-xs text-gray-400">No images</span>
-                          )}
+                          {(() => {
+                            console.log("🔍 Checking images for complaint:", c._id, "Images:", c.images, "Type:", typeof c.images, "Length:", Array.isArray(c.images) ? c.images.length : 'not array');
+                            
+                            // Handle both array and object formats
+                            let imageArray = [];
+                            if (Array.isArray(c.images)) {
+                              imageArray = c.images;
+                            } else if (c.images && typeof c.images === 'object') {
+                              imageArray = Object.values(c.images).filter(img => img && img.trim() !== '');
+                            }
+                            
+                            console.log("🔍 Processed image array:", imageArray);
+                            
+                            return imageArray.length > 0 ? (
+                              <div className="flex gap-1 justify-center">
+                                {imageArray.slice(0, 2).map((image, idx) => (
+                                  <img
+                                    key={idx}
+                                    src={`http://localhost:8000/uploads/${image}`}
+                                    alt={`Complaint ${idx + 1}`}
+                                    className="w-8 h-8 object-cover rounded border hover:scale-110 transition-transform cursor-pointer"
+                                    onError={(e) => {
+                                      console.error("❌ Image load error:", image, e);
+                                      e.target.style.display = 'none';
+                                    }}
+                                    onLoad={() => {
+                                      console.log("✅ Image loaded successfully:", image);
+                                    }}
+                                    title={`Click to view image ${idx + 1}`}
+                                  />
+                                ))}
+                                {imageArray.length > 2 && (
+                                  <span className="text-xs text-gray-500 bg-gray-100 px-1 rounded flex items-center">
+                                    +{imageArray.length - 2}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-xs text-gray-400">No images</span>
+                            );
+                          })()}
                           <button
                             onClick={() => {
                               setSelectedId(c._id);
@@ -251,8 +269,8 @@ function ComplaintHistory() {
         </div>
       )}
 
-      {/* ✅ Dashboard Cards */}
-      <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6 mt-10">
+      {/* ✅ Dashboard Card */}
+      <div className="max-w-5xl mx-auto mt-10">
         {/* Complaint History Card */}
         <div className="flex items-center justify-between p-6 rounded-lg bg-white shadow-md border border-gray-200 hover:shadow-lg transition">
           <div>
@@ -268,22 +286,6 @@ function ComplaintHistory() {
           </div>
           <div className="bg-indigo-100 w-24 h-24 flex items-center justify-center rounded-full border-2 border-indigo-400">
             <span className="text-indigo-600 text-xl font-bold">📜</span>
-          </div>
-        </div>
-
-        {/* Feedback Card */}
-        <div className="flex items-center justify-between p-6 rounded-lg bg-white shadow-md border border-gray-200 hover:shadow-lg transition">
-          <div>
-            <h2 className="text-gray-800 text-lg font-bold">Give Feedback</h2>
-            <button
-              onClick={() => setFeedbackModal(true)}
-              className="mt-5 px-4 py-2 bg-green-500 text-white text-sm rounded-lg hover:bg-green-600 transition"
-            >
-              Rate Experience
-            </button>
-          </div>
-          <div className="bg-green-100 w-24 h-24 flex items-center justify-center rounded-full border-2 border-green-400">
-            <span className="text-green-600 text-xl font-bold">💬</span>
           </div>
         </div>
       </div>

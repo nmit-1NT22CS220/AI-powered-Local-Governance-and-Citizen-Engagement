@@ -50,13 +50,29 @@ const upload = multer({
 });
 
 // ***** MongoDB Connection *****
-const mongoURL =
-  "mongodb+srv://aditigem2003_db_user:Iamthat@cluster0.b4eaxwk.mongodb.net/citizen_grievance?retryWrites=true&w=majority";
+// Try local MongoDB first, then fallback to Atlas
+const localMongoURL = "mongodb://localhost:27017/citizen_grievance";
+const atlasMongoURL = "mongodb+srv://aditigem2003_db_user:Iamthat@cluster0.b4eaxwk.mongodb.net/citizen_grievance?retryWrites=true&w=majority";
 
+// Try local MongoDB first
 mongoose
-  .connect(mongoURL)
-  .then(() => console.log("✅ MongoDB connected successfully"))
-  .catch((err) => console.error("❌ MongoDB connection failed:", err));
+  .connect(localMongoURL)
+  .then(() => console.log("✅ Local MongoDB connected successfully"))
+  .catch((err) => {
+    console.log("❌ Local MongoDB failed, trying Atlas...");
+    console.error("Local MongoDB error:", err.message);
+    
+    // Fallback to Atlas
+    mongoose
+      .connect(atlasMongoURL)
+      .then(() => console.log("✅ MongoDB Atlas connected successfully"))
+      .catch((atlasErr) => {
+        console.error("❌ Both MongoDB connections failed:");
+        console.error("Local MongoDB error:", err.message);
+        console.error("Atlas MongoDB error:", atlasErr.message);
+        console.log("💡 Please check your MongoDB setup or IP whitelist");
+      });
+  });
 
 // ***** User Schema *****
 const userSchema = new mongoose.Schema({
@@ -109,18 +125,30 @@ app.post("/register", async (req, res) => {
 app.post("/login", async (req, res) => {
   try {
     const { uname, pass } = req.body;
+    console.log("🔐 Login attempt:", { uname, pass });
 
     if (uname === "admin" && pass === "admin@1234") return res.sendStatus(201);
     if (uname === "officer" && pass === "officer@1234") return res.sendStatus(202);
 
+    console.log("🔍 Searching for user:", uname);
     const user = await User.findOne({ username: uname });
-    if (!user) return res.sendStatus(300);
-    if (user.password !== pass) return res.sendStatus(300);
+    console.log("👤 User found:", user ? "Yes" : "No");
+    
+    if (!user) {
+      console.log("❌ User not found");
+      return res.status(400).json({ msg: "User not found" });
+    }
+    
+    if (user.password !== pass) {
+      console.log("❌ Invalid password");
+      return res.status(400).json({ msg: "Invalid password" });
+    }
 
+    console.log("✅ Login successful for:", uname);
     res.status(200).json({ uid: user.uid, role: user.role });
   } catch (err) {
     console.error("Login error:", err);
-    res.sendStatus(500);
+    res.status(500).json({ msg: "Server error" });
   }
 });
 
@@ -147,6 +175,9 @@ app.post("/complaints", upload.array('images', 3), async (req, res) => {
     
     // Get uploaded file paths
     const imagePaths = req.files ? req.files.map(file => file.filename) : [];
+    
+    console.log("📥 Image paths to save:", imagePaths);
+    console.log("📥 Number of images:", imagePaths.length);
 
     // Validate required fields
     if (!username || !uid || !category || !location || !description) {
@@ -163,6 +194,8 @@ app.post("/complaints", upload.array('images', 3), async (req, res) => {
       description,
       images: imagePaths,
     });
+    
+    console.log("✅ Complaint created with images:", complaint.images);
 
     console.log("✅ Complaint created with images:", complaint);
     res.status(201).json({ 

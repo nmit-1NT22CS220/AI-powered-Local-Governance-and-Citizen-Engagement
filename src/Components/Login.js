@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
+import AnimatedButton from "./AnimatedButton";
+import { fadeInUp, fadeInLeft, fadeInRight } from "../utils/animations";
 
 function Login() {
   const navigate = useNavigate();
@@ -54,7 +57,7 @@ function Login() {
         setMessageType("success");
         setTimeout(() => navigate("/citizen/dashboard"), 1500);
       } else {
-        setMessage("❌ Invalid username or password");
+        setMessage(`❌ ${data.msg || "Invalid username or password"}`);
         setMessageType("error");
       }
     } catch (err) {
@@ -66,26 +69,54 @@ function Login() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row">
+    <motion.div 
+      className="min-h-screen flex flex-col md:flex-row"
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      variants={fadeInUp}
+    >
       {/* Left Side (Brand) */}
-      <div className="hidden md:flex w-1/2 bg-gradient-to-tr from-blue-700 to-indigo-700 justify-center items-center relative overflow-hidden">
-        <div className="text-center px-6">
+      <motion.div 
+        className="hidden md:flex w-1/2 bg-gradient-to-tr from-blue-700 to-indigo-700 justify-center items-center relative overflow-hidden"
+        variants={fadeInLeft}
+      >
+        <motion.div 
+          className="text-center px-6"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.6 }}
+        >
           <h1 className="text-white text-4xl font-bold mb-2">
             Citizen Grievance Portal
           </h1>
           <p className="text-indigo-100 text-sm font-light">
             Empowering citizens. Enabling transparent governance.
           </p>
-        </div>
-        <div className="absolute -bottom-24 -left-24 w-64 h-64 border-4 border-indigo-300 border-opacity-20 rounded-full" />
-        <div className="absolute -top-32 -right-20 w-80 h-80 border-4 border-indigo-200 border-opacity-20 rounded-full" />
-      </div>
+        </motion.div>
+        <motion.div 
+          className="absolute -bottom-24 -left-24 w-64 h-64 border-4 border-indigo-300 border-opacity-20 rounded-full"
+          animate={{ rotate: 360 }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+        />
+        <motion.div 
+          className="absolute -top-32 -right-20 w-80 h-80 border-4 border-indigo-200 border-opacity-20 rounded-full"
+          animate={{ rotate: -360 }}
+          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+        />
+      </motion.div>
 
       {/* Right Side (Form) */}
-      <div className="flex flex-col justify-center items-center w-full md:w-1/2 bg-white p-10">
-        <form
+      <motion.div 
+        className="flex flex-col justify-center items-center w-full md:w-1/2 bg-white p-10"
+        variants={fadeInRight}
+      >
+        <motion.form
           onSubmit={onSubmit}
           className="w-full max-w-sm bg-white p-6 rounded-xl shadow-lg"
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.2, duration: 0.5 }}
         >
           <h2 className="text-2xl font-semibold text-gray-800 mb-2 text-center">
             Welcome Back 👋
@@ -155,21 +186,15 @@ function Login() {
           </div>
 
           {/* Login Button */}
-          <button
+          <AnimatedButton
             type="submit"
             disabled={loading}
-            className={`w-full flex justify-center items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-md text-sm font-semibold transition ${
-              loading && "opacity-70 cursor-not-allowed"
-            }`}
+            loading={loading}
+            variant="primary"
+            className="w-full py-3 text-sm font-semibold"
           >
-            {loading ? (
-              <>
-                <Loader2 className="animate-spin h-4 w-4" /> Logging In...
-              </>
-            ) : (
-              "Login"
-            )}
-          </button>
+            {loading ? "Logging In..." : "Login"}
+          </AnimatedButton>
 
           <div className="text-center mt-4">
             <a
@@ -179,9 +204,9 @@ function Login() {
               Not registered? Click here to register →
             </a>
           </div>
-        </form>
-      </div>
-    </div>
+        </motion.form>
+      </motion.div>
+    </motion.div>
   );
 }
 

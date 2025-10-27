@@ -67,8 +67,6 @@ function AddComplaintModal() {
     setUploading(true);
 
     // Validate form data
-
-    // Validate form data
     if (!data.username || !data.uid || !data.category || !data.location || !data.description) {
       alert("❌ Please fill in all required fields!");
       setUploading(false);
@@ -94,7 +92,6 @@ function AddComplaintModal() {
       });
 
       // Submit form data
-
       const res = await fetch("http://localhost:8000/complaints", {
         method: "POST",
         body: formData, // No Content-Type header needed for FormData
@@ -116,7 +113,8 @@ function AddComplaintModal() {
         const fileInput = document.querySelector('input[type="file"]');
         if (fileInput) fileInput.value = '';
       } else {
-        alert(`❌ Failed to submit complaint. Please try again.`);
+        const errorData = await res.json();
+        alert(`❌ Failed to submit complaint: ${errorData.msg || 'Unknown error'}`);
       }
     } catch (err) {
       console.error("Error:", err);
@@ -144,52 +142,7 @@ function AddComplaintModal() {
             </div>
           )}
           
-          {/* Debug buttons */}
-          <div className="mb-4 space-y-2">
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  const res = await fetch("http://localhost:8000/test");
-                  const data = await res.json();
-                  alert(`✅ Server is running! ${data.message}`);
-                } catch (err) {
-                  alert(`❌ Server not running: ${err.message}`);
-                }
-              }}
-              className="w-full bg-gray-500 hover:bg-gray-600 text-white py-1 px-3 rounded text-sm"
-            >
-              Test Server Connection
-            </button>
-            
-            <button
-              type="button"
-              onClick={() => {
-                const username = localStorage.getItem("citizen_username");
-                const uid = localStorage.getItem("uid");
-                alert(`Username: ${username || 'NOT FOUND'}\nUID: ${uid || 'NOT FOUND'}`);
-              }}
-              className="w-full bg-blue-500 hover:bg-blue-600 text-white py-1 px-3 rounded text-sm"
-            >
-              Check localStorage Data
-            </button>
-            
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  const res = await fetch("http://localhost:8000/test-uploads");
-                  const data = await res.json();
-                  alert(`Uploads Directory: ${data.message}\nFiles: ${data.files ? data.files.join(', ') : 'None'}`);
-                } catch (err) {
-                  alert(`Error checking uploads: ${err.message}`);
-                }
-              }}
-              className="w-full bg-purple-500 hover:bg-purple-600 text-white py-1 px-3 rounded text-sm"
-            >
-              Check Uploads Directory
-            </button>
-          </div>
+          
 
           {/* Username */}
           <div className="mb-4">
@@ -320,8 +273,8 @@ function AddComplaintModal() {
             </div>
           </div>
 
-          {/* Submit Buttons */}
-          <div className="space-y-3">
+          {/* Submit Button */}
+          <div>
             <button
               type="submit"
               disabled={uploading}
@@ -337,57 +290,8 @@ function AddComplaintModal() {
                   Uploading...
                 </>
               ) : (
-                'Submit Complaint (with images)'
+                'Submit Complaint'
               )}
-            </button>
-            
-            <button
-              type="button"
-              onClick={async () => {
-                if (!data.username || !data.uid || !data.category || !data.location || !data.description) {
-                  alert("❌ Please fill in all required fields!");
-                  return;
-                }
-                
-                setUploading(true);
-                try {
-                  const res = await fetch("http://localhost:8000/complaints-simple", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      username: data.username,
-                      uid: data.uid,
-                      category: data.category,
-                      location: data.location,
-                      description: data.description,
-                      departmentOfficer: 'officer',
-                      status: 'Submitted'
-                    }),
-                  });
-                  
-                  if (res.ok) {
-                    alert("✅ Simple complaint submitted!");
-                    // Reset form
-                    setData({
-                      username: localStorage.getItem("citizen_username") || "",
-                      uid: localStorage.getItem("uid") || "",
-                      category: "",
-                      location: "",
-                      description: "",
-                    });
-                  } else {
-                    alert("❌ Simple complaint failed!");
-                  }
-                } catch (err) {
-                  alert("❌ Simple complaint error!");
-                } finally {
-                  setUploading(false);
-                }
-              }}
-              disabled={uploading}
-              className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition-all"
-            >
-              Test Simple Submission (no images)
             </button>
           </div>
         </form>

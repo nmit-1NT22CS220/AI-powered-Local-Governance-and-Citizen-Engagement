@@ -31,10 +31,10 @@ function Register() {
         body: JSON.stringify(formData),
       });
 
-      if (res.status === 200) {
+      if (res.status === 200 || res.status === 201) {
         alert("✅ Registration successful!");
         navigate("/login");
-      } else if (res.status === 409) {
+      } else if (res.status === 400) {
         alert("⚠️ User already exists!");
       } else {
         alert("❌ Something went wrong. Please try again.");

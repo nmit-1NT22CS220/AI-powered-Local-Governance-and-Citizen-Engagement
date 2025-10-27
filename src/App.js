@@ -1,12 +1,17 @@
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
+import { Toaster } from "react-hot-toast";
 
 // 🔹 Global Components
 import CitizenNavbar from "./Components/Navbar";
+import ParticleBackground from "./Components/ParticleBackground";
 
 // 🔹 Pages
 import Hero from "./Components/home/Hero";
+import About from "./Components/About";
+import Contact from "./Components/Contact";
 import Login from "./Components/Login";
 import Register from "./Components/Register";
 
@@ -19,16 +24,23 @@ import OfficerDashboard from "./Components/Dashboard/ResolverDashboard";
 // import About from "./Components/About";
 // import Contact from "./Components/Contact";
 
-function App() {
+function AppContent() {
+  const location = useLocation();
+  
   return (
-    <BrowserRouter>
-      <div className="App bg-gray-50 min-h-screen">
-        {/* 🌐 Top Navbar (Visible on all pages) */}
-        <CitizenNavbar />
+    <div className="App bg-gray-50 min-h-screen relative">
+      {/* 🌐 Particle Background */}
+      <ParticleBackground />
+      
+      {/* 🌐 Top Navbar (Visible on all pages) */}
+      <CitizenNavbar />
 
-        {/* 🔹 App Routes */}
-        <Routes>
+      {/* 🔹 App Routes with Animations */}
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
           <Route path="/" element={<Hero />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
@@ -45,7 +57,34 @@ function App() {
           {/* <Route path="/about" element={<About />} /> */}
           {/* <Route path="/contact" element={<Contact />} /> */}
         </Routes>
-      </div>
+      </AnimatePresence>
+      
+      {/* Toast Notifications */}
+      <Toaster 
+        position="top-right"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: '#363636',
+            color: '#fff',
+          },
+          success: {
+            duration: 3000,
+            iconTheme: {
+              primary: '#4ade80',
+              secondary: '#fff',
+            },
+          },
+        }}
+      />
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
 }

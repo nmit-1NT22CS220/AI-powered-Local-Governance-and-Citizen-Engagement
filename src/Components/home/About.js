@@ -1,4 +1,8 @@
 import React from "react";
+import citizenEmpowerment from "../../Assets/images/Citizen Empowerment.png";
+import complainRegistration from "../../Assets/images/Complain Registeration.png";
+import tracking from "../../Assets/images/tracking.png";
+import resolution from "../../Assets/images/resolution.png";
 
 function About() {
   return (
@@ -30,8 +34,8 @@ function About() {
               <div className="bg-gray-100 p-6 rounded-lg hover:shadow-lg transition duration-300">
                 <img
                   className="h-40 rounded w-full object-cover object-center mb-6"
-                  src="https://cdn.pixabay.com/photo/2022/04/12/10/23/community-7126861_1280.jpg"
-                  alt="Citizen Engagement"
+                  src={citizenEmpowerment}
+                  alt="Citizen Empowerment"
                 />
                 <h3 className="tracking-widest text-purple-600 text-xs font-medium title-font">
                   FEATURE 01
@@ -52,7 +56,7 @@ function About() {
               <div className="bg-gray-100 p-6 rounded-lg hover:shadow-lg transition duration-300">
                 <img
                   className="h-40 rounded w-full object-cover object-center mb-6"
-                  src="https://cdn.pixabay.com/photo/2020/06/19/19/38/complaint-5314383_1280.jpg"
+                  src={complainRegistration}
                   alt="Complaint Registration"
                 />
                 <h3 className="tracking-widest text-purple-600 text-xs font-medium title-font">
@@ -74,8 +78,8 @@ function About() {
               <div className="bg-gray-100 p-6 rounded-lg hover:shadow-lg transition duration-300">
                 <img
                   className="h-40 rounded w-full object-cover object-center mb-6"
-                  src="https://cdn.pixabay.com/photo/2019/04/03/13/52/management-4104849_1280.jpg"
-                  alt="Complaint Tracking"
+                  src={tracking}
+                  alt="Smart Tracking & Transparency"
                 />
                 <h3 className="tracking-widest text-purple-600 text-xs font-medium title-font">
                   FEATURE 03
@@ -96,8 +100,8 @@ function About() {
               <div className="bg-gray-100 p-6 rounded-lg hover:shadow-lg transition duration-300">
                 <img
                   className="h-40 rounded w-full object-cover object-center mb-6"
-                  src="https://cdn.pixabay.com/photo/2020/02/15/10/29/teamwork-4846885_1280.jpg"
-                  alt="Resolution Process"
+                  src={resolution}
+                  alt="Efficient Resolution"
                 />
                 <h3 className="tracking-widest text-purple-600 text-xs font-medium title-font">
                   FEATURE 04

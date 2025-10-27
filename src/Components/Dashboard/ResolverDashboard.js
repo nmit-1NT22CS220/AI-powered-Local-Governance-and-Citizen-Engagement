@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Container from "react-bootstrap/Container";
 import Nav from "react-bootstrap/Nav";
 import Navbar from "react-bootstrap/Navbar";
+import { handleLogout } from "../../utils/logout";
 
 function ResolverDashboard() {
+  const navigate = useNavigate();
   const [complaints, setComplaints] = useState([]);
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [updateModal, setUpdateModal] = useState(false);
@@ -71,29 +74,6 @@ function ResolverDashboard() {
 
   return (
     <>
-      {/* Navbar */}
-      <Navbar
-        style={{ padding: "10px", backgroundColor: "#2563eb" }}
-        collapseOnSelect
-        expand="lg"
-        variant="dark"
-        className="shadow-sm"
-      >
-        <Container>
-          <Navbar.Brand className="font-semibold">
-            Department Officer Dashboard
-          </Navbar.Brand>
-          <Navbar.Toggle aria-controls="responsive-navbar-nav" />
-          <Navbar.Collapse id="responsive-navbar-nav">
-            <Nav className="me-auto"></Nav>
-            <Nav>
-              <Nav.Link href="/">Home</Nav.Link>
-              <Nav.Link href="/">Logout</Nav.Link>
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
-
       {/* Update Modal */}
       {updateModal && selectedComplaint && (
         <div className="fixed inset-0 z-10 bg-black bg-opacity-40 flex justify-center items-center">
@@ -386,15 +366,16 @@ function ResolverDashboard() {
                   <td className="px-6 py-3">{c.location}</td>
                   <td className="px-6 py-3">{getStatusBadge(c.status)}</td>
                   <td className="px-6 py-3 text-right">
-                    <div className="flex justify-end gap-3">
+                    <div className="flex justify-end gap-2">
                       {/* View Details */}
                       <button
                         onClick={() => {
                           setSelectedComplaint(c);
                           setViewModal(true);
                         }}
+                        className="flex items-center gap-1 bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-3 py-1.5 rounded-md text-xs font-semibold shadow-md hover:shadow-lg hover:scale-105 transition-all duration-200"
                       >
-                        👁️
+                        👁️ <span>View</span>
                       </button>
                       {/* Update Status */}
                       <button
@@ -402,8 +383,9 @@ function ResolverDashboard() {
                           setSelectedComplaint(c);
                           setUpdateModal(true);
                         }}
+                        className="flex items-center gap-1 bg-gradient-to-r from-green-500 to-emerald-600 text-white px-3 py-1.5 rounded-md text-xs font-semibold shadow-md hover:shadow-lg hover:scale-105 transition-all duration-200"
                       >
-                        ✏️
+                        ✏️ <span>Update</span>
                       </button>
                       {/* View Feedback */}
                       <button
@@ -411,8 +393,9 @@ function ResolverDashboard() {
                           setSelectedComplaint(c);
                           setFeedbackModal(true);
                         }}
+                        className="flex items-center gap-1 bg-gradient-to-r from-purple-500 to-pink-600 text-white px-3 py-1.5 rounded-md text-xs font-semibold shadow-md hover:shadow-lg hover:scale-105 transition-all duration-200"
                       >
-                        💬
+                        💬 <span>Feedback</span>
                       </button>
                     </div>
                   </td>

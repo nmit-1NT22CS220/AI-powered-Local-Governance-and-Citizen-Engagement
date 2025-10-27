@@ -1,16 +1,22 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import AdminTable from "./AdminTable";
 import SideDash from "./SideDash";
 import Container from "react-bootstrap/Container";
 import Nav from "react-bootstrap/Nav";
 import Navbar from "react-bootstrap/Navbar";
+import { handleLogout } from "../../utils/logout";
 
 function AdminDashboard() {
+  const navigate = useNavigate();
   const [numOfComplaints, setNoOfComplaints] = useState(0);
   const [complaintsResolved, setComplaintsResolved] = useState(0);
   const [statusModal, openStatusModal] = useState(false);
   const [usernameToRemove, setUsernameToRemove] = useState("");
   const [comments, setComments] = useState("");
+
+  // Calculate pending complaints
+  const pendingComplaints = numOfComplaints - complaintsResolved;
 
   const sendData = async (e) => {
     e.preventDefault();
@@ -41,36 +47,16 @@ function AdminDashboard() {
   };
 
   return (
-    <>
-      <Navbar
-        style={{ padding: "10px", backgroundColor: "#2563eb" }}
-        collapseOnSelect
-        expand="lg"
-        variant="dark"
-        className="shadow-sm"
-      >
-        <Container>
-          <Navbar.Brand className="font-bold text-lg">
-            Citizen Grievance Portal
-          </Navbar.Brand>
-          <Navbar.Toggle aria-controls="responsive-navbar-nav" />
-          <Navbar.Collapse id="responsive-navbar-nav">
-            <Nav className="me-auto"></Nav>
-            <Nav>
-              <button
-                onClick={() => openStatusModal(true)}
-                className="text-white bg-green-500 hover:bg-green-600 transition-all p-2 rounded-lg mr-4"
-              >
-                Remove Citizen Account
-              </button>
-              <Nav.Link href="/">Home</Nav.Link>
-              <Nav.Link href="/">Logout</Nav.Link>
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
+    <div className="w-full flex relative">
+        {/* Hidden trigger button for navbar */}
+        <button
+          data-remove-citizen
+          onClick={() => openStatusModal(true)}
+          className="hidden"
+        >
+          Hidden Trigger
+        </button>
 
-      <div className="w-full flex relative">
         {/* Remove Citizen Modal */}
         {statusModal && (
           <div className="z-10 bg-black bg-opacity-50 flex justify-center items-center fixed inset-0">
@@ -126,8 +112,9 @@ function AdminDashboard() {
         {/* Sidebar + Table */}
         <SideDash
           head="Admin Dashboard"
-          numOfComplaints={numOfComplaints}
-          complaintsFwded={complaintsResolved}
+          totalComplaints={numOfComplaints}
+          resolvedComplaints={complaintsResolved}
+          pendingComplaints={pendingComplaints}
         />
 
         <div className="w-4/5 p-4">
@@ -139,7 +126,6 @@ function AdminDashboard() {
           />
         </div>
       </div>
-    </>
   );
 }
 
